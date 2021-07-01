@@ -37,20 +37,21 @@ MLFQ는 Round-Robin 정책을 통해 response time과 fairness를 만족시킵�
 
 #### Scheduling Algorithm
 1. 우선순위가 높은 큐부터 그 안에 프로세스가 존재하는지 탐색한다.
-1. 동일한 레벨의 큐에 있는 프로세스 간에는 Round Robin 방식으로 스케쥴링한다.(response time, fairness)
-2. 현재 위치한 큐에서 해당 큐의 time allotment보다 더 많은 CPU 시간을 사용했다면 프로세스를 한 단계 낮은 우선순위의 큐로 이동시킨다.(turnaround time)
-3. starvation을 막기 위해 주기적으로 낮은 우선순위의 큐에 있는 프로세스들을 가장 높은 우선순위의 큐로 이동시킨다.
+2. 동일한 레벨의 큐에 있는 프로세스 간에는 Round Robin 방식으로 스케쥴링한다.(response time, fairness)
+3. 현재 위치한 큐에서 해당 큐의 time allotment보다 더 많은 CPU 시간을 사용했다면 프로세스를 한 단계 낮은 우선순위의 큐로 이동시킨다.(turnaround time)
+4. starvation을 막기 위해 주기적으로 낮은 우선순위의 큐에 있는 프로세스들을 가장 높은 우선순위의 큐로 이동시킨다.
 
+3번의 과정을 통해 오래 실행된 프로세스는 이후에도 오래 실행될 것이라 예상하여 우선순위를 낮추게 되고, 따라서 현재까지 얼마 실행이 안된 프로세스들을 먼저 스케쥴링 할 수 있게 됩니다.
 
 **Stride Scheduling Abstraction Design**
 -----------------------------------------
-deterministic resource proportional-share algorithm 중 하나인 lottery scheduling은 확률을 사용하기 때문에, 초반에는 프로세스가 요청한 만큼 점유율을 보장받지 못하고 일정 시간이 지나야 해당 점유율이 보장된다. 따라서, 스케쥴링이 되고 초반에는 fairness가 좋지 않은 문제가 있다. 하지만 stride scheduling은 stride와 pass의 개념을 사용함으로써 확정적인 방식으로 프로세스들에게 CPU 점유시간을 보장한다.
+deterministic resource proportional-share algorithm 중 하나인 lottery scheduling은 확률을 사용하기 때문에, 초반에는 프로세스가 요청한 만큼 점유율을 보장받지 못하고 일정 시간이 지나야 해당 점유율이 보장됩니다. 따라서, 스케쥴링이 되고 초반에는 fairness가 좋지 않은 문제가 있습니다. 하지만 stride scheduling은 stride와 pass의 개념을 사용함으로써 확정적인 방식으로 프로세스들에게 CPU 점유시간을 보장합니다.
 
 #### Stride 큐 구조
 우선순위 큐
   
 #### 우선순위
-pass(stride를 누적시킨 값으로, stride는 프로세스가 요청한 CPU 점유율에 반비례한다. 요청한 점유율이 높을 수록 stride 값은 작으며, 이는 더 빈번한 스케쥴링의 대상이 됨을 의미한다) 
+pass(stride를 누적시킨 값으로, stride는 프로세스가 요청한 CPU 점유율에 반비례합니다. 요청한 점유율이 높을 수록 stride 값은 작으며, 이는 더 빈번한 스케쥴링의 대상이 됨을 의미합니다.) 
 
 #### Operation
 1. enqueue(SQ, p) : stride queue에 프로세스를 추가한다.
@@ -58,7 +59,7 @@ pass(stride를 누적시킨 값으로, stride는 프로세스가 요청한 CPU �
 3. dequeue(SQ, p) : stride queue에서 프로세스를 삭제한다.
 4. increase_key(SQ, p) : 프로세스의 pass 값을 해당 프로세스의 stride 값만큼 증가시킨다.
 
-Scheduling Algorithm:
+#### Scheduling Algorithm
 1. pass 값이 가장 작은 프로세스를 선택한다.
 2. 해당 프로세스의 pass 값에 stride 값을 더한다. 
 
