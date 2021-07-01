@@ -21,7 +21,7 @@ milestone1의 abstract design을 바탕으로 MLFQ and stride scheduling을 구�
 * starvation을 막기 위해 100 tick 주기로 priority boosting을 한다.
 * MLFQ는 최소 20%의 CPU 점유율을 보장해야한다.
 
-#### Stride 정책
+#### Stride Queue 정책
 * 프로세스가 특정 CPU 점유율을 요청하려면, set_cpu_share 시스템 콜을 호출 해야한다. 
 * 프로세스는 처음 생성되면 MLFQ로 들어가고, set_cpu_share 함수를 호출 했을 때만 stride queue에 들어간다.
 * stride queue에 있는 프로세스들의 CPU 점유율의 합은 최대 80%이다.
@@ -81,7 +81,7 @@ struct {
 }strideq;
 ```
 
-#### stride queue 구조
+#### Stride Queue 구조
 pass를 비교 값으로 가지는 min heap
 
 ```c
@@ -98,7 +98,7 @@ struct strideqnode {
 2. `struct proc* pop(void)` : stride queue의 top에 있는 프로세스를 삭제한다.
 3. `void updatestrideq(void)` : stride queue의 top에 있는 프로세스가 다음 스케쥴링의 대상으로 결정되었을 때 호출되는 함수로써, 해당 프로세스를 pop 하고 pass 값을 stride 값 만큼 증가시킨 후 다시 stride queue에 push 한다.
 4. `struct proc* selectstrideqp(void)` : stride queue에서 가장 우선순위가 높고 runnable한 프로세스를 선택한다.
-5. `int set_cpu_share(int share)` : 프로세스가 특정 CPU 점유율을 보장받기 위해 호출하는 함수. stride scheduling의 최대 점유율인 80%를 넘지 않는 선에서, 요청한 점유율에 반비례하는 stride 값을 부여해준다. pass 값은 mlfq의 pass 값과, stride queue에 속한 runnable한 모든 프로세스의 pass 값 중 최소값으로 부여한다.
+5. `int set_cpu_share(int share)` : 프로세스가 특정 CPU 점유율을 보장받기 위해 호출하는 시스템 콜. stride scheduling의 최대 점유율인 80%를 넘지 않는 선에서, 요청한 점유율에 반비례하는 stride 값을 부여해준다. pass 값은 mlfq의 pass 값과, stride queue에 속한 runnable한 모든 프로세스의 pass 값 중 최소값으로 부여한다.
 
 
 
@@ -111,12 +111,12 @@ struct strideqnode {
 
 #### MLFQ and stride scheduling algorithm
 1. scheduler 함수 내부에서, MLFQ 혹은 stride queue에서 runnable한 프로세스를 찾기 위해 selectproc 함수를 호출한다.
-2. selectproc 함수 내부에서, selectmlfqp 함수와 selectstrideqp 함수를 호출하여 mlfq와 stride queue에서  우선순위가 가장 높고 runnable한 프로세스를 선택한다.
-3. mlfq 프로세스만 존재한다면 mlfq 정책에 따라 프로세스들을 재배치 시키고, 해당 프로세스를 선택한다.
-4. mlfq 프로세스와 stride queue 프로세스가 둘 다 존재한다면, mlfq 자체의 pass 값과 stride queue 프로세스의 pass 값을 비교하여 둘 중 하나만 선택한다. 만약 전자가 작다면 mlfq 정책에 따라 프로세스들을 재배치 시키고, mlfq의 pass 값을 증가시킨다. 반대로 후자가 작다면, 해당 프로세스를 pop 하여 pass 값을 stride 값 만큼 증가시킨 후 stride queue에 push 한다.
-5. 선택된 프로세스를 다음 스케쥴링의 대상으로 삼는다.
+2. selectproc 함수 내부에서, selectmlfqp 함수와 selectstrideqp 함수를 호출하여 MLFQ와 stride queue에서 우선순위가 가장 높고 runnable한 프로세스를 선택한다.
+3. MLFQ 프로세스만 존재한다면 MLFQ 정책에 따라 프로세스들을 재배치 시키고, pass 값을 증가시킨 후, 해당 프로세스를 스케쥴링한다.
+4. MLFQ 프로세스와 stride queue 프로세스가 둘 다 존재한다면, MLFQ 자체의 pass 값과 stride queue 프로세스의 pass 값을 비교하여 둘 중 하나만 선택한다. 만약 전자가 작다면 MLFQ 정책에 따라 프로세스들을 재배치 시키고, mlfq의 pass 값을 증가시킨다. 반대로 후자가 작다면, 해당 프로세스를 pop 하여 pass 값을 stride 값 만큼 증가시킨 후 stride queue에 push 한다.
+5. 선택된 프로세스를 스케쥴링한다.
 
-프로세스가 종료하기 위해 exit 함수를 호출하면 해당 프로세스가 CPU 점유율을 요청했는지 확인 후 점유율을 반납한다.
+프로세스가 종료하기 위해 exit 시스템 콜을 호출하면 해당 프로세스가 CPU 점유율을 요청했는지 확인 후, 요청했었으면 점유율을 반납한다.
 
 **Test Scenario**
 --------------
@@ -192,7 +192,7 @@ struct strideqnode {
 *  cnt : total : 226929,  stride : 224949,  mlfq : 1980
 *  모든 mlfq 프로세스가 선택될 때 마다 yield 함수를 호출하므로, cnt 값은 작게 나오는 경우이다. CPU share은 최소 20%가 보장된다.
 
-test scenario 들을 통해, 프로세스가 mlfq에 머물렀던 빈도가 mlfq의 큐 레벨이 높을수록(우선순위가 낮을수록) 높다는 것과 mlfq 프로세스들의 최소 CPU 점유율인 20%를 만족한다는 것을 알 수 있다. 또한, stride queue 프로세스들이 요청한 CPU 점유율이 보장되고, 그들 간의 점유율 비율이 어느 정도 맞다는 것도 확인할 수 있다.
+test scenario 들을 통해, 프로세스가 MLFQ에 머물렀던 빈도가 MLFQ의 큐 레벨이 높을수록(우선순위가 낮을수록) 높다는 것과 MLFQ 프로세스들의 최소 CPU 점유율인 20%를 만족한다는 것을 알 수 있습니다. 또한, stride queue 프로세스들이 요청한 CPU 점유율이 보장되고, 그들 간의 점유율 비율이 큰 오차없이 맞다는 것도 확인할 수 있습니다.
 
 
 **TODO**
