@@ -36,8 +36,22 @@ struct {
     double pass;
     double stride;
 } mlfq;
+
+struct queue{
+    struct mlfqnode arr[NPROC];
+    int head; 
+    int tail;
+    int level;
+    int procnum;
+    int tick;
+    int timeslice;
+    int timeallotment;
+};
+
 ```
-MLFQ 구조 : 3-level 배열 기반 큐 (scheduler 함수가 속한 커널 영역에서는 유저 영역의 malloc 함수를 사용할 수 없기 때문에 배열 기반으로 구현)
+#### MLFQ 구조 
+3-level 배열 기반 큐 (scheduler 함수가 속한 커널 영역에서는 유저 영역의 malloc 함수를 사용할 수 없기 때문에 배열 기반으로 구현)
+
 
 
 ```c
@@ -46,9 +60,10 @@ struct mlfqnode {
     int tick;
 };
 ```
-Data : MLFQ의 각 레벨의 큐에 들어가는 data는 프로세스와 해당 프로세스가 MLFQ에 얼마동안 존재했는지 나타내는 값인 틱을 가지는 구조체이다.
+#### Data
+MLFQ의 각 레벨의 큐에 들어가는 data는 프로세스와 해당 프로세스가 MLFQ에 얼마동안 존재했는지 나타내는 값인 tick을 가지는 구조체이다.
 
-Operation :
+#### Operation
 1. `void enqueue1(struct proc *p)` : allocproc 함수를 통해 프로세스가 생성되면 MLFQ에 프로세스를 추가하기 위해 사용되는 함수.
 2. `void enqueue(struct proc *p, int level, int tick)` : 프로세스를 MLFQ의 특정 레벨에 있는 큐로 추가한다. 프로세스를 특정 레벨의 큐로 옮길 때 사용된다.
 3. `struct proc* dequeue(struct queue *q)` : 특정 레벨의 큐의 top에 있는 프로세스를 삭제한다.
@@ -66,7 +81,8 @@ struct {
 }strideq;
 ```
 
-Stride queue 구조 : pass를 비교 값으로 가지는 min heap
+#### stride queue 구조
+pass를 비교 값으로 가지는 min heap
 
 ```c
 struct strideqnode {
@@ -74,9 +90,10 @@ struct strideqnode {
     double pass;
 };
 ````
-Data : 프로세스와 해당 프로세스의 pass 값을 가지는 구조체
+#### Data
+프로세스와 해당 프로세스의 pass 값을 가지는 구조체
 
-Operation : 
+#### Operation 
 1. `int push(struct proc *p, double pass)` : stride queue에 프로세스를 추가한다.
 2. `struct proc* pop(void)` : stride queue의 top에 있는 프로세스를 삭제한다.
 3. `void updatestrideq(void)` : stride queue의 top에 있는 프로세스가 다음 스케쥴링의 대상으로 결정되었을 때 호출되는 함수로써, 해당 프로세스를 pop 하고 pass 값을 stride 값 만큼 증가시킨 후 다시 stride queue에 push 한다.
@@ -87,11 +104,12 @@ Operation :
 
 **MLFQ and Stride Scheduling Implementation**
 -----------------------------------------
-프로세스가 특정 CPU 점유율을 보장받기 위해 set_cpu_share 함수를 호출하여 stride queue에 들어가게 되면 이제 스케쥴링은 MLFQ와 stride queue가 혼합되어 이루어진다. **stride scheduling의 CPU 점유율은 MLFQ의 최소 점유율인 20%를 보장한다는 전제하에, 요청한 점유율보다 더 많은 점유율을 보장받을 수 있다. 하지만 당연하게도, 요청한 점유율보다 더 적은 점유율을 보장받진 않는다**. 
+프로세스가 특정 CPU 점유율을 보장받기 위해 set_cpu_share 함수를 호출하여 stride queue에 들어가게 되면 이제 스케쥴링은 MLFQ와 stride queue가 혼합되어 이루어집니다. **stride scheduling의 CPU 점유율은 MLFQ의 최소 점유율인 20%를 보장한다는 전제하에, 요청한 점유율보다 더 많은 점유율을 보장 받을수도 있도록 구현하였습니다. 하지만 당연하게도, 요청한 점유율보다 더 적은 점유율을 보장받진 않습니다**.(MLFQ의 CPU share를 20%로 고정했기 때문) 
 
-Operation : `struct proc *selectproc(void)` : MLFQ와 stride queue에서 우선순위가 높고 state가 runnable한 프로세스를 선택한다.
+#### Operation
+`struct proc *selectproc(void)` : MLFQ와 stride queue에서 우선순위가 높고 state가 runnable한 프로세스를 선택한다.
 
-### MLFQ and stride scheduling algorithm
+#### MLFQ and stride scheduling algorithm
 1. scheduler 함수 내부에서, MLFQ 혹은 stride queue에서 runnable한 프로세스를 찾기 위해 selectproc 함수를 호출한다.
 2. selectproc 함수 내부에서, selectmlfqp 함수와 selectstrideqp 함수를 호출하여 mlfq와 stride queue에서  우선순위가 가장 높고 runnable한 프로세스를 선택한다.
 3. mlfq 프로세스만 존재한다면 mlfq 정책에 따라 프로세스들을 재배치 시키고, 해당 프로세스를 선택한다.
