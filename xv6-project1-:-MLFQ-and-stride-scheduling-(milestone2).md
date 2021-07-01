@@ -1,11 +1,11 @@
 **xv6 project1 milestone2**
 -------------------------
-milestone1의 abstract design을 바탕으로 MLFQ and stride scheduling을 구현한다.
+milestone1의 abstract design을 바탕으로 MLFQ and stride scheduling을 구현합니다.
 
 
 **Implementation Specification**
 ---------------------------
-### MLFQ 정책
+#### MLFQ 정책
 * MLFQ는 Round Robin policy를 적용한 3-level queue로 구성되어 있다. level이 작을 수록 우선순위가 높다.
 
 * 각 레벨의 큐는 Round Robin policy를 따르며, 각기 다른 time quantum을 가진다. 
@@ -21,7 +21,7 @@ milestone1의 abstract design을 바탕으로 MLFQ and stride scheduling을 구�
 * starvation을 막기 위해 100 tick 주기로 priority boosting을 한다.
 * MLFQ는 최소 20%의 CPU 점유율을 보장해야한다.
 
-### Stride 정책
+#### Stride 정책
 * 프로세스가 특정 CPU 점유율을 요청하려면, set_cpu_share 시스템 콜을 호출 해야한다. 
 * 프로세스는 처음 생성되면 MLFQ로 들어가고, set_cpu_share 함수를 호출 했을 때만 stride queue에 들어간다.
 * stride queue에 있는 프로세스들의 CPU 점유율의 합은 최대 80%이다.
