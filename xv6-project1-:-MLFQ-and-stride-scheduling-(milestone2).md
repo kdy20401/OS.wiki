@@ -120,7 +120,7 @@ struct strideqnode {
 
 **Test Scenario**
 --------------
-새로 구현한 스케쥴러의 성능을 확인하기 위하여 다양한 process 실행 시나리오를 설정하고 실행해 보았다. (test_scheduler.c 파일을 통해 시나리오를 수정 및 실행)
+새로 구현한 스케쥴러의 성능을 확인하기 위하여 다양한 process 실행 시나리오를 설정하고 실행해 보았습니다. (test_scheduler.c 파일을 통해 시나리오를 수정 및 실행)
 
 **Test Scenario 1** : 프로세스 4개 실행, 요청 점유율 : 30%
 1. test_stride(10%)
@@ -129,6 +129,7 @@ struct strideqnode {
 4. test_mlfq(MLFQ_NONE)   // 오직 cnt 값만 증가시킴
 
 ![scenario1](https://user-images.githubusercontent.com/56217002/124084221-b95a2700-da89-11eb-8ff1-d84ece9628d4.PNG)
+
 
 
 
@@ -142,8 +143,7 @@ struct strideqnode {
 3. test_mlfq(MLFQ_LEVCNT)
 4. test_mlfq(MLFQ_NONE)
 
-
-![scenario2](uploads/80b4722348a53ce2de10938a3b9a910d/scenario2.PNG)
+![scenario2](https://user-images.githubusercontent.com/56217002/124084721-3e454080-da8a-11eb-95be-e048eb2e5310.PNG)
 
 
 **Result**
@@ -159,7 +159,7 @@ struct strideqnode {
 5. test_mlfq(MLFQ_LEVCNT)
 6. test_mlfq(MLFQ_NONE)
 
-![scenario3](uploads/0dbcbc39fecc4c192e79aed1e594e72a/scenario3.PNG)
+![scenario3](https://user-images.githubusercontent.com/56217002/124084737-41403100-da8a-11eb-89c6-aa96452e7cb9.PNG)
 
 
 **Result**
@@ -172,7 +172,7 @@ struct strideqnode {
 3. test_mlfq(MLFQ_YIELD_LEVCNT) // 프로세스가 실행되면 cnt 증가 후 yield
 4. test_mlfq(MLFQ_NONE)
 
-![scenario4](uploads/55488171f19a9814f4ba9c98aa23b68f/scenario4.PNG)
+![scenario4](https://user-images.githubusercontent.com/56217002/124084754-4309f480-da8a-11eb-9215-032f2fe19fa6.PNG)
 
 
 **Result**
@@ -185,13 +185,14 @@ struct strideqnode {
 3. test_mlfq(MLFQ_YIELD_LEVCNT)
 4. test_mlfq(MLFQ_YIELD_LEVCNT)
 
-![scenario5](uploads/918ce823e2903bd7022dc169b84bc10b/scenario5.PNG)
+![scenario5](https://user-images.githubusercontent.com/56217002/124084758-44d3b800-da8a-11eb-9303-59b3b8e1b0ed.PNG)
+
 
 **Result**
 *  cnt : total : 226929,  stride : 224949,  mlfq : 1980
 *  모든 mlfq 프로세스가 선택될 때 마다 yield 함수를 호출하므로, cnt 값은 작게 나오는 경우이다. CPU share은 최소 20%가 보장된다.
 
-test scenario 들을 통해, 프로세스가 mlfq에 머물렀던 빈도가 mlfq의 큐 레벨이 높을수록 높다는 것과 mlfq 프로세스들의 최소 CPU 점유율인 20%를 만족한다는 것을 알 수 있다. 또한, stride queue 프로세스들이 요청한 CPU 점유율이 보장되고, 그들 간의 점유율 비율이 어느 정도 맞다는 것도 확인할 수 있다.
+test scenario 들을 통해, 프로세스가 mlfq에 머물렀던 빈도가 mlfq의 큐 레벨이 높을수록(우선순위가 낮을수록) 높다는 것과 mlfq 프로세스들의 최소 CPU 점유율인 20%를 만족한다는 것을 알 수 있다. 또한, stride queue 프로세스들이 요청한 CPU 점유율이 보장되고, 그들 간의 점유율 비율이 어느 정도 맞다는 것도 확인할 수 있다.
 
 
 **TODO**
