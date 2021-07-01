@@ -78,7 +78,7 @@ pass(stride를 누적시킨 값으로, stride는 프로세스가 요청한 CPU �
 스케쥴링은 MLFQ와 stride queue를 혼용하여 이루어지게 된다. 그리고 프로세스의 CPU time 점유율은 프로세스의 pass 값에 각각의 stride 값을 더하는 방식으로 보장된다.
 3. stride queue에 속한 프로세스의 stride 값은 특정 수(e.g., 100)를 요청한 CPU time 점유율로 나눈 값으로 지정한다.
 ~~4. MLFQ에 속한 프로세스들에겐 남은 CPU time 점유율을 균등하게 나눈 값을 주고, 특정 수를 해당 값으로 나눈 값을 stride 값으로 지정한다.~~
-4. MLFQ에 속한 프로세스들의 CPU time 점유율의 합을 20%로 고정한다. 그리고 MLFQ에 속한 프로세스들을 하나의 프로세스로 간주한다. 이렇게 하면 MLFQ에 속한 프로세스들의 stride 값을 매번 수정해주지 않아도 되며, 단 하나의 stride와 pass 값으로 MLFQ 프로세스 스케쥴링이 가능하다. 
+4. MLFQ에 속한 프로세스들의 CPU time 점유율의 합을 20%로 고정하고, MLFQ에 속한 프로세스들을 하나의 프로세스로 간주한다. MLFQ의 점유율이 20%로 고정되었기 때문에, stride 값도 고정된다. 이렇게 하면 MLFQ에 속한 프로세스들의 stride 값을 매번 수정해주지 않아도 되며, 단 하나의 stride와 pass 값으로 MLFQ 스케쥴링을 다룰 수 있다. 
 5. MLFQ와 stride queue가 혼용되는 상황에서 MLFQ에 들어오는 프로세스의 pass 값은 MLFQ의 pass 값과 stride queue에 속한 프로세스들의 pass 값 중 최소값으로 지정한다.
-6. 각 큐에서 가장 우선순위가 높은 두 프로세스를 고르고, MLFQ의 pass 값과 stride queue 프로세스의 pass 값 중 작은 프로세스를 선택하여 스케쥴링하고, pass 값에 stride 값을 더한다.
+6. 각 큐에서 가장 우선순위가 높은 두 프로세스를 고르고, MLFQ의 pass 값과 해당 stride queue 프로세스의 pass 값 중 작은 값을 가진 프로세스를 선택하여 스케쥴링하고, pass 값에 stride 값을 더한다.
 
