@@ -36,12 +36,13 @@ MLFQ는 Round-Robin 정책을 통해 response time과 fairness를 만족시킵�
 
 
 #### Scheduling Algorithm
-1. 우선순위가 높은 큐부터 그 안에 프로세스가 존재하는지 탐색한다.
-2. 동일한 레벨의 큐에 있는 프로세스 간에는 Round Robin 방식으로 스케쥴링한다.(response time, fairness)
-3. 현재 위치한 큐에서 해당 큐의 time allotment보다 더 많은 CPU 시간을 사용했다면 프로세스를 한 단계 낮은 우선순위의 큐로 이동시킨다.(turnaround time)
-4. starvation을 막기 위해 주기적으로 낮은 우선순위의 큐에 있는 프로세스들을 가장 높은 우선순위의 큐로 이동시킨다.
+1. 프로세스가 생성되면 가장 우선순위가 높은 큐에 위치시킨다.
+2. 우선순위가 높은 큐부터 그 안에 프로세스가 존재하는지 탐색한다.
+3. 동일한 레벨의 큐에 있는 프로세스 간에는 Round Robin 방식으로 스케쥴링한다.(response time, fairness)
+4. 현재 위치한 큐에서 해당 큐의 time allotment보다 더 많은 CPU 시간을 사용했다면 프로세스를 한 단계 낮은 우선순위의 큐로 이동시킨다.(turnaround time)
+5. starvation을 막기 위해 주기적으로 낮은 우선순위의 큐에 있는 프로세스들을 가장 높은 우선순위의 큐로 이동시킨다.
 
-3번의 과정을 통해 오래 실행된 프로세스는 이후에도 오래 실행될 것이라 예상하여 우선순위를 낮추게 되고, 따라서 현재까지 얼마 실행이 안된 프로세스들을 먼저 스케쥴링 할 수 있게 됩니다.
+4번의 과정을 통해 오래 실행된 프로세스는 이후에도 오래 실행될 것이라 예상하여 우선순위를 낮추게 되고, 따라서 현재까지 얼마 실행이 안된 프로세스들을 먼저 스케쥴링 할 수 있게 됩니다.
 
 **Stride Scheduling Abstraction Design**
 -----------------------------------------
@@ -74,9 +75,10 @@ pass(stride를 누적시킨 값으로, stride는 프로세스가 요청한 CPU �
 #### Key Algorithm
 1. 프로세스가 생성되면 우선적으로 MLFQ에 위치하여 MLFQ scheduling 방식을 따른다.
 2. 프로세스가 CPU 점유율을 요청하면 해당 프로세스는 stride queue로 넘어가 stride scheduling 방식을 따르게 되고,
-스케쥴링은 MLFQ와 stride queue를 혼용하여 이루어지게 된다. 그리고 프로세스의 CPU time 점유율은 프로세스의 pass 값에 각각의 stride 값을 더하는 방식으로 보장된다.  
+스케쥴링은 MLFQ와 stride queue를 혼용하여 이루어지게 된다. 그리고 프로세스의 CPU time 점유율은 프로세스의 pass 값에 각각의 stride 값을 더하는 방식으로 보장된다.
 3. stride queue에 속한 프로세스의 stride 값은 특정 수(e.g., 100)를 요청한 CPU time 점유율로 나눈 값으로 지정한다.
-4. MLFQ에 속한 프로세스들에겐 남은 CPU time 점유율을 균등하게 나눈 값을 주고, 특정 수를 해당 값으로 나눈 값을 stride 값으로 지정한다.  
-5. MLFQ와 stride queue가 혼용되는 상황에서 MLFQ에 들어오는 프로세스의 pass 값은 MLFQ와 stride queue에 속한 프로세스들의 pass 값 중 최소값으로 지정한다.
-6. 각 큐에서 가장 우선순위가 높은 두 프로세스 중에서 pass 값이 작은 프로세스를 선택하여 스케쥴링하고, 해당 프로세스의 pass 값에 stride 값을 더한다.
+~~4. MLFQ에 속한 프로세스들에겐 남은 CPU time 점유율을 균등하게 나눈 값을 주고, 특정 수를 해당 값으로 나눈 값을 stride 값으로 지정한다.~~
+4. MLFQ에 속한 프로세스들의 CPU time 점유율의 합을 20%로 고정한다. 그리고 MLFQ에 속한 프로세스들을 하나의 프로세스로 간주한다. 이렇게 하면 MLFQ에 속한 프로세스들의 stride 값을 매번 수정해주지 않아도 되며, 단 하나의 stride와 pass 값으로 MLFQ 프로세스 스케쥴링이 가능하다. 
+5. MLFQ와 stride queue가 혼용되는 상황에서 MLFQ에 들어오는 프로세스의 pass 값은 MLFQ의 pass 값과 stride queue에 속한 프로세스들의 pass 값 중 최소값으로 지정한다.
+6. 각 큐에서 가장 우선순위가 높은 두 프로세스를 고르고, MLFQ의 pass 값과 stride queue 프로세스의 pass 값 중 작은 프로세스를 선택하여 스케쥴링하고, pass 값에 stride 값을 더한다.
 
