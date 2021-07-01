@@ -128,6 +128,8 @@ struct strideqnode {
 3. test_mlfq(MLFQ_LEVCNT) // getlev 시스템 콜을 통해 현재 mlfq에 위치한 큐 레벨을 계산하도록 함
 4. test_mlfq(MLFQ_NONE)   // 오직 cnt 값만 증가시킴
 
+![scenario1](https://user-images.githubusercontent.com/56217002/124084221-b95a2700-da89-11eb-8ff1-d84ece9628d4.PNG)
+
 
 
 **Result**
