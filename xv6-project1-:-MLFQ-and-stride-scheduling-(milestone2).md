@@ -129,8 +129,6 @@ struct strideqnode {
 4. test_mlfq(MLFQ_NONE)   // 오직 cnt 값만 증가시킴
 
 
-![scenario1](uploads/99fcad18573a462e6a20a10dcaa8332e/scenario1.PNG)
-
 
 **Result**
 *  cnt : total : 210041,  stride : 132347,  mlfq : 77694
