@@ -21,7 +21,7 @@ project1은 기존의 xv6 스케쥴러를 stride scheduling 기법을 탑재한 
 MLFQ는 Round-Robin 정책을 통해 response time과 fairness를 만족시킵니다. 또한, 프로세스의 과거의 동작 시간을 바탕으로 앞으로의 예상 동작시간을 예측하는 디자인 철학을 사용함으로써 STCF 정책을 근사적으로 구현합니다. 따라서 앞서 말한 3가지 scheduling performance metric을 모두 충족하게 됩니다.
 
 #### MLFQ 구조
-3-level 연결리스트 기반 큐
+3-level 연결리스트 기반 큐(구현할 때 배열 기반으로 바꾸었습니다.)
 
 #### Data
 프로세스(struct proc*)
