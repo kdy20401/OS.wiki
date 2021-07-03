@@ -4,7 +4,7 @@ xv6의 파일 시스템은 파일 쓰기 연산(transaction)이 종료(commit)�
 
 
 ##### 1. `int sync(void)`
-sync 함수는 안전하게 데이터를 디스크로 쓰기 위해 현재 commit 하고 있는 파일 시스템 연산들이 없을 때 수행됩니다. 안전하게 디스크 쓰기를 수행할 수 있으면 commit 함수를 호출하여 데이터를 flush 합니다.
+sync 함수는 안전하게 데이터를 디스크로 쓰기 위해 현재 commit 하고 있는 파일 시스템 연산들이 없을 때 수행됩니다. 안전하게 디스크 쓰기를 수행할 수 있으면 commit 함수를 호출하여 데이터를 flush 합니다. sync 함수가 리턴되었을 경우, 버퍼 상의 데이터들은 모두 디스크로 flush 된 것이고 데이터의 영속성이 보장됩니다.
 
  
 ##### 2. `int get_log_num(void)`
@@ -12,7 +12,7 @@ sync 함수는 안전하게 데이터를 디스크로 쓰기 위해 현재 commi
 
 **Revising Write System Call**
 --------------------------------
-디스크에 쓰는 연산은 commit 함수에서 이루어지므로, 버퍼에 충분한 가용공간이 남아있을 때는 commit 함수를 호출하지 않도록 write 시스템 콜을 수정하였습니다. write 시스템 콜을 위한 end_op2 함수를 만들고, filewrite 함수의 end_op 함수와 교체하였습니다. end_op 함수와 end_op2 함수는 동일하나, commit 함수를 호출하는 조건이 다릅니다. end_op2 함수는 로그 버퍼상에 존재하는 로그의 개수(log.lh.n)가 특정 개수(LOGSIZE-10)보다 크면 commit 함수를 호출합니다. 즉, 남은 공간이 충분하지 않을 경우에만 데이터를 디스크로 flush 합니다.
+xv6에서 디스크에 쓰는 연산은 commit 함수에서 이루어지므로, 버퍼에 충분한 가용공간이 남아있을 때는 commit 함수를 호출하지 않도록 write 시스템 콜을 수정하였습니다. write 시스템 콜을 위한 end_op2 함수를 만들고, filewrite 함수의 end_op 함수와 교체하였습니다. end_op 함수와 end_op2 함수는 동일하나, commit 함수를 호출하는 조건이 다릅니다. end_op2 함수는 로그 버퍼상에 존재하는 로그의 개수(log.lh.n)가 특정 개수(LOGSIZE-10)보다 크면 commit 함수를 호출합니다. 즉, 남은 공간이 충분하지 않을 경우에만 데이터를 디스크로 flush 합니다.
 (LOGSIZE-10으로 정한 이유는 하나의 쓰기 연산당 쓸 수 있는 최대 블록 개수인 MAXOPBLOCK이 10이고, 현재 로그의 개수가 LOGSIZE-10 보다 크면 즉 21개 이상이면, 다음 연산에서 LOGSIZE인 30을 넘을 수 있기 때문입니다.)   
 
 **Expanding the maximum file size**
