@@ -86,9 +86,9 @@ thread_exit 함수가 실행되면, 우선 thread_join을 통해 자신이 종�
 
 #### 1. context switch between processes
 
-현재 실행 중인 프로세스의 스레드의 context에서 다른 프로세스의 RUNNABLE한 스레드의 context로 switch하는 과정입니다. 현재 실행 중인 프로세스가 MLFQ에서 몇 번째 레벨의 큐에 위치하는 지 파악 후, 해당 큐의 tick 값과 timeslice 값을 통해 프로세스 간 context switch를 결정합니다. 그리고 sched 함수를 거쳐 scheduler 함수에서 RUNNABLE한 스레드를 찾은 후, 상태를 RUNNING으로 바꾼 후 해당 스레드의 context로 switch 합니다. project1과 다른 점은 MLFQ에서 상태가가 RUNNABLE한 프로세스가 아닌 RUNNABLE한 스레드를 찾는 다는 것입니다.
+현재 실행 중인 프로세스의 스레드의 context에서 다른 프로세스의 RUNNABLE한 스레드의 context로 switch하는 과정입니다. 현재 실행 중인 프로세스가 MLFQ에서 몇 번째 레벨의 큐에 위치하는 지 파악 후, 해당 큐의 tick 값과 timeslice 값을 통해 프로세스 간 context switch를 결정합니다. 그리고 sched 함수를 거쳐 scheduler 함수에서 RUNNABLE한 스레드를 찾은 후, 상태를 RUNNING으로 바꾼 후 해당 스레드의 context로 switch 합니다. project1과 다른 점은 상태가 RUNNABLE한 프로세스가 아닌 스레드를 찾는 다는 것입니다.
 
-(테스트를 해보던 중, MLFQ 순회를 다 마쳤음에도 RUNNABLE 스레드가 하나도 없는 현상이 존재하였습니다. 프로세스 간 context switch는 yield 함수를 통해 이루어지고, yield 함수에서 프로세스의 현재 실행 중인 스레드의 상태를 RUNNABLE로 변경 후 sched 함수를 호출하는 흐름이기 때문에 이 현상이 이해가지 않았습니다. 디버깅을 통해 이 현상은 해당 스레드의 상태는 sleep 함수가 호출되어 RUNNABLE에서 SLEEPING으로 변경이 되어서 발생한다는 것은 파악하였지만 sleep 함수의 호출 지점은 파악하지 못했습니다. 결국 MLFQ를 순회하다가 프로세스의 현재 스레드의 상태가 SLEEPING인 경우에 그 프로세스의 다른 스레드 중 RUNNABLE한 스레드가 있는 지 까지 확인하는 로직을 추가하여서 구현을 하였습니다. 이 과정이 selectmlfqp 함수에 있습니다.)
+(테스트를 해보던 중, MLFQ 순회를 다 마쳤음에도 RUNNABLE 스레드가 하나도 없는 현상을 발견하였습니다. 프로세스 간 context switch는 yield 함수를 통해 이루어지고, yield 함수에서 프로세스의 현재 실행 중인 스레드(curthd)의 상태를 RUNNABLE로 변경 후 sched 함수를 호출하는 흐름이기 때문에 이 현상이 이해가지 않았습니다. 디버깅을 통해 이 현상은 해당 스레드의 상태는 sleep 함수가 호출되어 RUNNABLE에서 SLEEPING으로 변경이 되어서 발생한다는 것은 파악하였지만 sleep 함수의 호출 지점은 파악하지 못했습니다. 결국 MLFQ를 순회하다가 프로세스의 현재 스레드의 상태가 SLEEPING인 경우에 동일 프로세스내에 다른 스레드 중 RUNNABLE한 스레드가 있는 지까지 확인하는 로직을 추가하여서 구현을 하였습니다. 이 과정이 selectmlfqp 함수에 있습니다.)
 
 #### 2. context switch between threads
 현재 실행 중인 프로세스의 스레드의 context에서 동일한 프로세스 내의 다른 RUNNABLE한 스레드의 context로 switch하는 과정입니다. 두 스레드는 동일한 가상 메모리에 위치하므로, 페이지 디렉토리를 변경할 필요없기 때문에 context switch가 light-weight 합니다. trap 함수 내부에서 스레드간 context switch를 결정한 후 yield2 함수를 호출하여 진행하게 됩니다. 이때, yield2 함수를 호출하기 전에 tick 정보들을 증가시켜 주어야 합니다. 왜냐하면 스레드간의 context switch는 기존의 scheduler 함수를 거치지 않기 때문에 tick 정보를 따로 갱신해야 하기 때문입니다. yield2 함수에서 스레드의 상태를 RUNNABLE로 설정 후 sched2 함수를 호출합니다.
